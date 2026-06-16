@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>SOS 貸借対照表</title>
+
+<style>
+body{
+    font-family:sans-serif;
+    margin:10px;
+}
+
+h2{
+    text-align:center;
+}
+
+.input-area{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    max-width:500px;
+}
+
+input{
+    padding:10px;
+    font-size:16px;
+}
+
+button{
+    padding:12px;
+    font-size:16px;
+    cursor:pointer;
+}
+
+table{
+    border-collapse:collapse;
+    margin-top:10px;
+    width:100%;
+}
+
+th,td{
+    border:1px solid #999;
+    padding:6px;
+    text-align:center;
+}
+
+.canvas-wrap{
+    overflow-x:auto;
+    border:1px solid #ccc;
+    margin-top:15px;
+    padding:5px;
+}
+
+canvas{
+    max-width:100%;
+    height:auto;
+}
+</style>
+</head>
+
+<body>
+
+<h2>SOS</h2>
+
+<div class="input-area">
+
+<input id="B" placeholder="B">
+
+<input id="S" placeholder="S">
+
+<input id="O1" placeholder="O1">
+
+<input id="O2" placeholder="O2">
+
+<input id="R" placeholder="R">
+
+<input id="X" placeholder="X">
+
+<input id="K" placeholder="K">
+
+<button onclick="calcK()">
+K = exp(-r×X)
+</button>
+
+<button onclick="myFunc()">
+START
+</button>
+
+</div>
+
+<div id="result"></div>
+
+<div class="canvas-wrap">
+<canvas id="graph" width="380" height="280"></canvas>
+</div>
+
+<script>
+
+function f(x){
+    if(isNaN(x)||!isFinite(x)) return "-";
+    return Number(x).toFixed(6);
+}
+
+function transformX(x){
+    return x;
+}
+
+function transformY(y){
+    return y;
+}
+
+function calcK(){
+
+    var R = Number(document.getElementById("R").value);
+
+    var X = Number(document.getElementById("X").value);
+
+    if(isNaN(R)||isNaN(X)){
+        alert("R と X を入力");
+        return;
+    }
+
+    var K = Math.exp(-R*X);
+
+    document.getElementById("K").value=f(K);
+}
+
+function myFunc(){
+
+    var B = Number(document.getElementById("B").value);
+
+    var S = Number(document.getElementById("S").value);
+
+    var O1 = Number(document.getElementById("O1").value);
+
+    var O2 = Number(document.getElementById("O2").value);
+
+    var R = Number(document.getElementById("R").value);
+
+    var X = Number(document.getElementById("X").value);
+
+    var K = Number(document.getElementById("K").value);
+
+    var rCalc = NaN;
+
+    if(
+        !isNaN(K) &&
+        K>0 &&
+        !isNaN(X) &&
+        X!==0
+    ){
+        rCalc = -Math.log(K)/X;
+    }
+
+    var P1 =
+    (O1 - R*S*K) /
+    (B - S*K);
+
+    var P2 =
+    (O2 - R*S*K) /
+    (B - S*K);
+
+    var SX =
+    B - O1 - O2;
+
+    var XS =
+    S - SX;
+
+    var T1 =
+    Math.log(P1/P2);
+
+    var T2 =
+    Math.log(P2/P1);
+
+    var S1 =
+    S*(1+T1);
+
+    var S2 =
+    S*(1+T2);
+
+    var T3 =
+    (S1-S2)/O1;
+
+    var T4 =
+    (S1-S2)/O2;
+
+    var O3 =
+    (B-S)/T3;
+
+    var O4 =
+    (B-S)/T4;
+
+    var html="";
+
+    html+="<h3>基礎データ</h3>";
+
+    html+="<table>";
+
+    html+="<tr><th>項目</th><th>値</th></tr>";
+
+    html+="<tr><td>S</td><td>"+f(S)+"</td></tr>";
+
+    html+="<tr><td>B</td><td>"+f(B)+"</td></tr>";
+
+    html+="<tr><td>O1</td><td>"+f(O1)+"</td></tr>";
+
+    html+="<tr><td>O2</td><td>"+f(O2)+"</td></tr>";
+
+    html+="<tr><td>X</td><td>"+f(X)+"</td></tr>";
+
+    html+="<tr><td>K</td><td>"+f(K)+"</td></tr>";
+
+    html+="<tr><td>逆算r</td><td>"+f(rCalc)+"</td></tr>";
+
+    html+="<tr><td>S-B+O1+O2</td><td>"+f(XS)+"</td></tr>";
+
+    html+="</table>";
+
+    html+="<h3>計算結果</h3>";
+
+    html+="<table>";
+
+    html+="<tr><th>項目</th><th>値</th></tr>";
+
+    html+="<tr><td>P1</td><td>"+f(P1)+"</td></tr>";
+
+    html+="<tr><td>P2</td><td>"+f(P2)+"</td></tr>";
+
+    html+="<tr><td>S1</td><td>"+f(S1)+"</td></tr>";
+
+    html+="<tr><td>S2</td><td>"+f(S2)+"</td></tr>";
+
+    html+="<tr><td>T1</td><td>"+f(T1)+"</td></tr>";
+
+    html+="<tr><td>T2</td><td>"+f(T2)+"</td></tr>";
+
+    html+="<tr><td>T3</td><td>"+f(T3)+"</td></tr>";
+
+    html+="<tr><td>T4</td><td>"+f(T4)+"</td></tr>";
+
+    html+="<tr><td>O3</td><td>"+f(O3)+"</td></tr>";
+
+    html+="<tr><td>O4</td><td>"+f(O4)+"</td></tr>";
+
+    html+="</table>";
+
+    document.getElementById("result").innerHTML=html;
+
+    drawGraph(O1,O2,O3,O4);
+}
+
+function drawGraph(O1,O2,O3,O4){
+
+    var canvas=document.getElementById("graph");
+
+    var ctx=canvas.getContext("2d");
+
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    var padL=30;
+    var padR=60;
+    var padT=25;
+    var padB=40;
+
+    var w=canvas.width-padL-padR;
+    var h=canvas.height-padT-padB;
+
+    var tO1=transformY(O1);
+    var tO2=transformY(O2);
+
+    var tO3=transformX(O3);
+    var tO4=transformX(O4);
+
+    var maxX=Math.max(tO3,tO4,0.001);
+
+    var maxY=Math.max(tO1,tO2,0.001);
+
+    function toX(x){
+        return padL+x/maxX*w;
+    }
+
+    function toY(y){
+        return padT+h-y/maxY*h;
+    }
+
+    ctx.font="11px sans-serif";
+
+    ctx.beginPath();
+
+    ctx.moveTo(padL,padT);
+
+    ctx.lineTo(padL,padT+h);
+
+    ctx.lineTo(padL+w,padT+h);
+
+    ctx.stroke();
+
+    ctx.fillText("0",padL-8,padT+h+12);
+
+    ctx.fillText("x",padL+w+5,padT+h+12);
+
+    ctx.fillText("y",padL-15,padT-3);
+
+    ctx.fillText(f(maxX),toX(maxX)-18,padT+h+12);
+
+    ctx.fillText(f(maxY),padL-35,toY(maxY));
+
+    ctx.beginPath();
+
+    ctx.moveTo(toX(0),toY(tO1));
+
+    ctx.lineTo(toX(tO4),toY(0));
+
+    ctx.stroke();
+
+    ctx.beginPath();
+
+    ctx.moveTo(toX(0),toY(tO2));
+
+    ctx.lineTo(toX(tO3),toY(0));
+
+    ctx.stroke();
+
+    ctx.fillText("(0,"+f(O1)+")",
+        toX(0)+3,
+        toY(tO1)-3);
+
+    ctx.fillText("("+
+        f(O4)+",0)",
+        toX(tO4)+3,
+        toY(0)-3);
+
+    ctx.fillText("(0,"+f(O2)+")",
+        toX(0)+3,
+        toY(tO2)-3);
+
+    ctx.fillText("("+
+        f(O3)+",0)",
+        toX(tO3)+3,
+        toY(0)-3);
+}
+</script>
+
+</body>
+</html>
